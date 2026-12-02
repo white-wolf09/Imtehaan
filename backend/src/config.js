@@ -8,13 +8,25 @@ function need(name, fallback) {
   return value;
 }
 
+function parseOrigins(raw) {
+  if (!raw) return ['http://localhost:5173'];
+  const list = String(raw)
+    .split(',')
+    .map((s) => s.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+  return list.length === 1 ? list[0] : list;
+}
+
 export const config = {
   env: process.env.NODE_ENV ?? 'development',
   port: Number(process.env.PORT ?? 5000),
-  mongoUri: need('MONGODB_URI', isProd ? undefined : 'mongodb://127.0.0.1:27017/inkora'),
+  mongoUri: need(
+    'MONGODB_URI',
+    process.env.MONGO_URL || (isProd ? undefined : 'mongodb://127.0.0.1:27017/inkora')
+  ),
   jwtSecret: need('JWT_SECRET', isProd ? undefined : 'dev-only-secret-change-me'),
   jwtExpires: process.env.JWT_EXPIRES ?? '8h',
-  clientOrigin: process.env.CLIENT_ORIGIN ?? 'http://localhost:5173',
+  clientOrigin: parseOrigins(process.env.CLIENT_ORIGIN || process.env.FRONTEND_URL),
   useTransactions: process.env.USE_TRANSACTIONS === 'true',
   bcryptRounds: 12,
   defaultPasswords: {

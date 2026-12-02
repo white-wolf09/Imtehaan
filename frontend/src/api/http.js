@@ -1,5 +1,11 @@
 // Single place that talks to the API. Adds the sign-in token and turns errors into readable messages.
-const BASE = import.meta.env?.VITE_API_URL ?? '/api';
+function normalizeApiBase(raw) {
+  if (!raw || !raw.trim()) return '/api';
+  const cleaned = raw.trim().replace(/\/+$/, '');
+  return cleaned.endsWith('/api') ? cleaned : `${cleaned}/api`;
+}
+
+const BASE = normalizeApiBase(import.meta.env?.VITE_API_URL);
 
 export async function request(method, path, body) {
   const token = sessionStorage.getItem('inkora_token');
